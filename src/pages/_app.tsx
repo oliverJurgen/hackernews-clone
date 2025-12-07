@@ -1,41 +1,41 @@
-import '../styles/globals.css'
+import "../styles/globals.css";
 
-import type { AppProps } from 'next/app'
-import { App } from '../components'
-import { QueryCache, ReactQueryCacheProvider } from 'react-query'
-import { createContext, useEffect, useState } from 'react'
-import { hotjar } from 'react-hotjar'
+import type { AppProps } from "next/app";
+import { App } from "../components";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createContext, useEffect, useState } from "react";
+import { hotjar } from "react-hotjar";
 
-const queryCache = new QueryCache()
+const queryClient = new QueryClient();
 
 export const StoryContext = createContext<{
-  selectedStoryId: number
-  setSelectedStoryId: (storyId: number) => void
-  isPanelOpen: boolean
-  setIsPanelOpen: (open: boolean) => void
+  selectedStoryId: number;
+  setSelectedStoryId: (storyId: number) => void;
+  isPanelOpen: boolean;
+  setIsPanelOpen: (open: boolean) => void;
 }>({
   selectedStoryId: 0,
   setSelectedStoryId: () => {},
   isPanelOpen: false,
   setIsPanelOpen: () => {},
-})
+});
 
 export const SearchContext = createContext<{
-  query: string
-  setQuery: (query: string) => void
-}>({ query: '', setQuery: () => {} })
+  query: string;
+  setQuery: (query: string) => void;
+}>({ query: "", setQuery: () => {} });
 
 function MyApp({ Component, pageProps }: AppProps) {
-  const [selectedStoryId, setSelectedStoryId] = useState(0)
-  const [isPanelOpen, setIsPanelOpen] = useState(false)
-  const [query, setQuery] = useState('')
+  const [selectedStoryId, setSelectedStoryId] = useState(0);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    hotjar.initialize(2058541, 6)
-  }, [])
+    hotjar.initialize(2058541, 6);
+  }, []);
 
   return (
-    <ReactQueryCacheProvider queryCache={queryCache}>
+    <QueryClientProvider client={queryClient}>
       <SearchContext.Provider value={{ query, setQuery }}>
         <StoryContext.Provider
           value={{
@@ -50,8 +50,8 @@ function MyApp({ Component, pageProps }: AppProps) {
           </App>
         </StoryContext.Provider>
       </SearchContext.Provider>
-    </ReactQueryCacheProvider>
-  )
+    </QueryClientProvider>
+  );
 }
 
-export default MyApp
+export default MyApp;

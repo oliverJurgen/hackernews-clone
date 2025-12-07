@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useQuery } from 'react-query'
-import { ListBox, Pagination, StoryView, StorySkeleton, Ring } from '.'
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ListBox, Pagination, StoryView, StorySkeleton, Ring } from ".";
 import {
   ALL_TIME,
   ASCENDING,
@@ -11,26 +11,28 @@ import {
   ORDER_IN_OPTIONS,
   POPULARITY,
   SORT_BY_OPTIONS,
-} from '../constants'
+} from "../constants";
 
-const PAGE_SIZE = 10
-const STORIES_OFFSET = 50
+const PAGE_SIZE = 10;
+const STORIES_OFFSET = 50;
 
 export default function StoriesList({ urlKey }: { urlKey: string }) {
-  const { isLoading, error, data } = useQuery(urlKey, () =>
-    fetch(`https://hacker-news.firebaseio.com/v0/${urlKey}.json`).then((res) =>
-      res.json()
-    )
-  )
+  const { isLoading, error, data } = useQuery({
+    queryKey: [urlKey],
+    queryFn: () =>
+      fetch(`https://hacker-news.firebaseio.com/v0/${urlKey}.json`).then(
+        (res) => res.json()
+      ),
+  });
 
   type StoryNode = {
-    storyId: number
-    points: number
-    time: number
-    comments: number
-  }
+    storyId: number;
+    points: number;
+    time: number;
+    comments: number;
+  };
 
-  const [storiesMap, setStoriesMap] = useState<Record<number, StoryNode>>({})
+  const [storiesMap, setStoriesMap] = useState<Record<number, StoryNode>>({});
 
   const setStoryNode = ({
     storyId,
@@ -38,75 +40,79 @@ export default function StoriesList({ urlKey }: { urlKey: string }) {
     time,
     comments,
   }: {
-    storyId: number
-    points: number
-    time: number
-    comments: number
-  }) =>
-    setStoriesMap({
-      ...storiesMap,
+    storyId: number;
+    points: number;
+    time: number;
+    comments: number;
+  }) => {
+    setStoriesMap((prev) => ({
+      ...prev,
       [storyId]: { storyId, points, time, comments },
-    })
+    }));
+  };
 
-  const [currentPage, setCurrentPage] = useState(0)
-  const [currentlySortBy, setCurrentlySortBy] = useState(POPULARITY)
-  const [currentlyOrderIn, setCurrentlyOrderIn] = useState(DESCENDING)
-  const [currentFilter, setCurrentFilter] = useState(ALL_TIME)
-  const [storyIds, setStoryIds] = useState<number[]>([])
+  const [currentPage, setCurrentPage] = useState(0);
+  const [currentlySortBy, setCurrentlySortBy] = useState(POPULARITY);
+  const [currentlyOrderIn, setCurrentlyOrderIn] = useState(DESCENDING);
+  const [currentFilter, setCurrentFilter] = useState(ALL_TIME);
+  const [storyIds, setStoryIds] = useState<number[]>([]);
 
-  const [totalStories, setTotalStories] = useState(STORIES_OFFSET)
+  const [totalStories, setTotalStories] = useState(STORIES_OFFSET);
 
   useEffect(() => {
     if (isLoading || error) {
-      return
+      return;
     }
-    setStoryIds(data.slice(0, totalStories))
-  }, [isLoading, error, data, totalStories])
+    setStoryIds(data.slice(0, totalStories));
+  }, [isLoading, error, data, totalStories]);
 
   useEffect(() => {
-    const multiplicationFactor = currentlyOrderIn === ASCENDING ? -1 : 1
+    const multiplicationFactor = currentlyOrderIn === ASCENDING ? -1 : 1;
     if (Object.values(storiesMap).length === storyIds.length) {
-      let sortedStoryNodes
+      let sortedStoryNodes;
       if (currentlySortBy === POPULARITY) {
         sortedStoryNodes = Object.values(storiesMap).sort(
           (a: StoryNode, b: StoryNode) =>
             multiplicationFactor * (b.points - a.points)
-        )
+        );
       } else if (currentlySortBy === DATE) {
         sortedStoryNodes = Object.values(storiesMap).sort(
           (a: StoryNode, b: StoryNode) =>
             multiplicationFactor * (b.time - a.time)
-        )
+        );
       } else if (currentlySortBy === NUMBER_OF_COMMENTS) {
         sortedStoryNodes = Object.values(storiesMap).sort(
           (a: StoryNode, b: StoryNode) =>
             multiplicationFactor * (b.comments - a.comments)
-        )
+        );
       }
-      setStoryIds(sortedStoryNodes.map((a: StoryNode) => a.storyId))
+      setStoryIds(sortedStoryNodes.map((a: StoryNode) => a.storyId));
     }
-  }, [storiesMap, currentlySortBy, currentlyOrderIn])
+  }, [storiesMap, currentlySortBy, currentlyOrderIn]);
 
   useEffect(() => {
     if (isLoading || error) {
-      return
+      return;
     }
-    const storyId = storyIds[currentPage * PAGE_SIZE]
-    const element = document.getElementById(`story-${storyId}`)
+    const storyId = storyIds[currentPage * PAGE_SIZE];
+    const element = document.getElementById(`story-${storyId}`);
     if (element) {
-      element.scrollIntoView()
+      element.scrollIntoView();
     }
-  }, [currentPage])
+  }, [currentPage]);
 
   if (error) {
-    return <p>Something went wrong</p>
+    return <p>Something went wrong</p>;
   }
 
-  const allStoryNodes = Object.values(storiesMap)
+  const allStoryNodes = Object.values(storiesMap);
+  const loadProgress = Math.floor(
+    (Object.values(storiesMap).length * 100) / storyIds.length
+  );
 
   return (
     <>
-      <div className='grid gap-16 py-10 mt-6 lg:grid-cols-1 lg:gap-x-5 lg:gap-y-12'>
+      <div className="grid gap-16 py-10 mt-6 lg:grid-cols-1 lg:gap-x-5 lg:gap-y-12">
         {isLoading ? (
           <>
             <StorySkeleton />
@@ -121,35 +127,36 @@ export default function StoriesList({ urlKey }: { urlKey: string }) {
               setCurrentPage={setCurrentPage}
               pagesCount={Math.ceil(storyIds.length / PAGE_SIZE)}
             />
-            <div className='absolute top-36 sm:top-24 sm:right-20'>
+            <div className="absolute top-36 sm:top-24 sm:right-20 ">
               {Object.values(storiesMap).length < storyIds.length ? (
                 <Ring
-                  className='ml-auto'
-                  progress={Math.floor(
-                    (Object.values(storiesMap).length * 100) / storyIds.length
-                  )}
+                  className="ml-auto"
+                  progress={loadProgress}
+                  // progress={Math.floor(
+                  //   (Object.values(storiesMap).length * 100) / storyIds.length
+                  // )}
                 />
               ) : (
-                <div className='flex flex-wrap space-x-4'>
-                  <div className='hidden w-40 lg:block'>
+                <div className="flex flex-wrap space-x-4">
+                  <div className="hidden w-40 lg:block">
                     <ListBox
-                      label='Order In'
+                      label="Order In"
                       selectedOption={currentlyOrderIn}
                       setSelectedOption={setCurrentlyOrderIn}
                       options={ORDER_IN_OPTIONS}
                     />
                   </div>
-                  <div className='w-40'>
+                  <div className="w-40">
                     <ListBox
-                      label='Sort By'
+                      label="Sort By"
                       selectedOption={currentlySortBy}
                       setSelectedOption={setCurrentlySortBy}
                       options={SORT_BY_OPTIONS}
                     />
                   </div>
-                  <div className='w-40 mr-auto:important sm:mr-0:important'>
+                  <div className="w-40 mr-auto:important sm:mr-0:important">
                     <ListBox
-                      label='Show Only'
+                      label="Show Only"
                       selectedOption={currentFilter}
                       setSelectedOption={setCurrentFilter}
                       options={FILTER_OPTIONS}
@@ -168,10 +175,10 @@ export default function StoriesList({ urlKey }: { urlKey: string }) {
               />
             ))}
 
-            <span className='text-center rounded-md mb-28 sm:mb-20'>
+            <span className="text-center rounded-md mb-28 sm:mb-20">
               <button
-                type='button'
-                className='inline-flex items-center px-4 py-2 text-sm font-medium leading-5 text-white transition duration-150 ease-in-out bg-orange-600 border border-transparent rounded-md hover:bg-orange-500 focus:outline-none focus:border-orange-700 focus:shadow-outline-orange active:bg-orange-700'
+                type="button"
+                className="inline-flex items-center px-4 py-2 text-sm font-medium leading-5 text-white transition duration-150 ease-in-out bg-orange-600 border border-transparent rounded-md hover:bg-orange-500 focus:outline-none focus:border-orange-700 focus:shadow-outline-orange active:bg-orange-700"
                 onClick={() => setTotalStories(totalStories + STORIES_OFFSET)}
               >
                 Load More
@@ -181,5 +188,5 @@ export default function StoriesList({ urlKey }: { urlKey: string }) {
         )}
       </div>
     </>
-  )
+  );
 }

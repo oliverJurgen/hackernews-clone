@@ -9,13 +9,13 @@
   },
   "dependencies": {
     "@headlessui/react": "0.1.4-alpha.1",
+    "@tanstack/react-query": "^5.90.12",
     "classnames": "^2.2.6",
     "javascript-time-ago": "^2.0.13",
-    "next": "9.5.3",
-    "react": "16.13.1",
-    "react-dom": "16.13.1",
-    "react-hotjar": "^2.2.1",
-    "react-query": "^2.23.0"
+    "next": "13.5.9",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "react-hotjar": "^2.2.1"
   },
   "devDependencies": {
     "@tailwindcss/ui": "^0.6.2",
